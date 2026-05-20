@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>3D Basketball</title>
+    <style>
+        body { margin: 0; background: #222; color: white; font-family: sans-serif; overflow: hidden; }
+        #ui { position: absolute; top: 20px; left: 20px; }
+        #meter-container { width: 200px; height: 20px; border: 2px solid white; margin-top: 10px; }
+        #meter-bar { width: 0%; height: 100%; background: lime; }
+    </style>
+</head>
+<body>
+    <div id="ui">
+        <h1>Basketball Pro</h1>
+        <p>Space/Tap to Shoot</p>
+        <div id="meter-container"><div id="meter-bar"></div></div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'https://unpkg.com/three@0.126.1/build/three.module.js';
+
+        // Базовая сцена
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // Кольцо
+        const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.05, 16, 32), new THREE.MeshBasicMaterial({color: 0xff0000}));
+        hoop.position.set(0, 2, -5);
+        scene.add(hoop);
+
+        camera.position.z = 2;
+        camera.position.y = 2;
+
+        // Логика шкалы (NBA 2K style)
+        let power = 0, growing = true;
+        const bar = document.getElementById('meter-bar');
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (growing) {
+                power += 2;
+                if (power >= 100) growing = false;
+            } else {
+                power -= 2;
+                if (power <= 0) growing = true;
+            }
+            bar.style.width = power + '%';
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Бросок при клике
+        window.addEventListener('mousedown', () => {
+            if (power > 45 && power < 55) alert("GREEN RELEASE! IT'S IN!");
+            else alert("Missed!");
+        });
+    </script>
+</body>
+</html>
